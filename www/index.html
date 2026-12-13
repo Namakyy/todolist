@@ -312,6 +312,8 @@ async function updateListNotification(list){
         body: `${remaining.length} restant${remaining.length>1?'s':''}`,
         largeBody: lines.join('\n'),
         summaryText: list.name || 'Liste',
+        ongoing: true,      // impossible à balayer tant que la liste n'est pas finie
+        autoCancel: false,  // un tap dessus ne la ferme pas
         extra: { listId: list.id }
       }]
     });
@@ -320,7 +322,9 @@ async function updateListNotification(list){
 
 async function cancelListNotification(list){
   if (!LocalNotifications) return;
-  try { await LocalNotifications.cancel({ notifications: [{ id: stableNotifId(list.id) }] }); } catch(e){}
+  const id = stableNotifId(list.id);
+  try { await LocalNotifications.cancel({ notifications: [{ id }] }); } catch(e){}
+  try { await LocalNotifications.removeDeliveredNotifications({ notifications: [{ id }] }); } catch(e){}
 }
 
 // pousse ou retire la notif selon le statut actuel de la liste
